@@ -177,6 +177,10 @@
   ;; otherwise pick for some symbols (Claude Code's U+23BF and spinner).
   (set-fontset-font t 'symbol (font-spec :family "Segoe UI Symbol") nil 'append))
 
+(when (eq system-type 'gnu/linux)
+  ;; The system monospace font, two points up from the GNOME default of 10.
+  (add-to-list 'default-frame-alist '(font . "DejaVu Sans Mono 12")))
+
 ;;; ==================================================================
 ;;; Org
 ;;; ==================================================================
