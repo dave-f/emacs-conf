@@ -118,6 +118,7 @@
 (use-package go-mode
   :hook ((go-mode . eglot-ensure)            ; start gopls
          (go-mode . my-go-format-on-save)))
+
 (use-package lua-mode :defer t)
 (use-package markdown-mode :defer t)
 
@@ -542,12 +543,31 @@ eshell, with a number N switch to *eshell*<N>."
   :bind (:map restclient-mode-map
          ("C-c C-v" . restclient-send-current-stay-in-window)))
 
+;; On Windows each new process gets its own hidden console by default,
+;; which doubles the cost of starting git (0.1s vs 0.05s here), and a
+;; status refresh runs about 35 of them.  Magit's synchronous git calls
+;; never need a console of their own, so let them share Emacs's.
+;; Shells, compiles etc. are unaffected.  Status refresh: 4.1s -> 2.4s,
+;; and about 2.1s with the Tags: header line dropped as well.
+;;
+;; To undo either change, delete its line from the :config below.  To
+;; undo them in a running Emacs without restarting, evaluate:
+;;   (advice-remove 'magit-process-file #'my-magit-share-console)
+;;   (add-hook 'magit-status-headers-hook #'magit-insert-tags-header t)
+(defun my-magit-share-console (orig &rest args)
+  "Call ORIG with ARGS sharing Emacs's console, so git starts faster."
+  (let ((w32-start-process-share-console t))
+    (apply orig args)))
+
 (use-package magit
   :bind ("C-x g" . magit-status)
   :config
   (magit-add-section-hook 'magit-status-sections-hook
                           #'magit-insert-worktrees
-                          nil t))
+                          nil t)
+  (remove-hook 'magit-status-headers-hook #'magit-insert-tags-header)
+  (when (eq system-type 'windows-nt)
+    (advice-add 'magit-process-file :around #'my-magit-share-console)))
 
 (use-package rg
   :bind ("<f5>" . rg))
