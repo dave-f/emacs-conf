@@ -232,6 +232,10 @@
   ;; Character codes, not literal glyphs, so the file stays ASCII and its
   ;; encoding can't matter.  Black right- and down-pointing triangles.
   (org-modern-fold-stars (list (cons (string #x25B6) (string #x25BC))))
+  ;; DONE gets a green label instead of org-modern's default muted grey;
+  ;; HOLD gets amber so parked items stand apart from TODO.
+  (org-modern-todo-faces '(("DONE" :background "forest green" :foreground "white")
+                           ("HOLD" :background "dark orange" :foreground "black")))
   :hook ((org-mode . org-modern-mode)
          (org-agenda-finalize . org-modern-agenda)))
 
