@@ -590,6 +590,8 @@ eshell, with a number N switch to *eshell*<N>."
 (use-package rg
   :bind ("<f5>" . rg))
 
+(use-package baff :defer t)
+
 ;;; ==================================================================
 ;;; Local.  Machine- and work-specific settings (hard-coded paths,
 ;;; internal tooling, employer-specific libraries) live in local.el
