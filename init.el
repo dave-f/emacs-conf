@@ -7,6 +7,10 @@
 
 (require 'package)
 (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+;; Autoloading use-package doesn't load its :ensure support, so without this
+;; the first blocks below are silently never installed on a new machine.
+(require 'use-package-ensure)
+
 ;; setopt is setq for user options: it type-checks the value and runs the
 ;; option's setter.  It's only used here, for the two settings needed
 ;; before any use-package runs; everything else is in use-package :custom.
@@ -268,13 +272,16 @@ Overrides `org-clocktable-indent-string'."
   (TeX-PDF-mode t)
   (TeX-source-correlate-mode t)
   (TeX-source-correlate-method 'synctex)
-  (TeX-view-program-list
-   `(("Sumatra PDF" (,(concat "\"" (expand-file-name "SumatraPDF/SumatraPDF.exe"
-                                                     (getenv "LOCALAPPDATA"))
-                              "\" -reuse-instance")
-                     (mode-io-correlate " -forward-search %b %n ") " %o"))))
   :config
-  (setf (alist-get 'output-pdf TeX-view-program-selection) '("Sumatra PDF")))
+  ;; Elsewhere AUCTeX's own default viewers are used.
+  (when (eq system-type 'windows-nt)
+    (add-to-list 'TeX-view-program-list
+                 `("Sumatra PDF"
+                   (,(concat "\"" (expand-file-name "SumatraPDF/SumatraPDF.exe"
+                                                    (getenv "LOCALAPPDATA"))
+                             "\" -reuse-instance")
+                    (mode-io-correlate " -forward-search %b %n ") " %o")))
+    (setf (alist-get 'output-pdf TeX-view-program-selection) '("Sumatra PDF"))))
 
 ;;; ==================================================================
 ;;; Utilities
@@ -294,8 +301,9 @@ Overrides `org-clocktable-indent-string'."
   ;; consult--read isn't autoloaded, and consult otherwise only loads
   ;; when one of its bound commands is first used.
   (require 'consult)
+  ;; ":/" is git's name for the top of the repo, so there's no path to quote.
   (let ((git-files (split-string
-                    (shell-command-to-string (concat "git ls-files " (vc-root-dir)))
+                    (shell-command-to-string "git ls-files :/")
                     "\n" t))
         (case-fold-search t))
     (if (string-match-p "not a git repository" (or (car git-files) ""))
@@ -437,8 +445,12 @@ eshell, with a number N switch to *eshell*<N>."
   (inhibit-splash-screen t)
   (split-width-threshold nil)
   (visible-bell t)
-  (make-backup-files nil)
-  (auto-save-default nil)
+  ;; Backups and auto-saves go in their own directories, not beside the file.
+  ;; Auto-save names are hashed to stay within Windows' path length limit.
+  (backup-directory-alist
+   `(("." . ,(expand-file-name "backups/" user-emacs-directory))))
+  (auto-save-file-name-transforms
+   `((".*" ,(expand-file-name "auto-saves/" user-emacs-directory) sha1)))
   (tab-width 4)
   (indent-tabs-mode nil)
   ;; Emacs's default exclusions, plus prog-mode, where corfu takes over.
@@ -448,6 +460,8 @@ eshell, with a number N switch to *eshell*<N>."
           org-agenda-mode special-mode wdired-mode)
      t))
   :config
+  ;; Unlike the backup directory, Emacs doesn't create this one itself.
+  (make-directory (expand-file-name "auto-saves/" user-emacs-directory) t)
   ;; which-key and completion-preview are built in from Emacs 30.
   (which-key-mode 1)
   (global-completion-preview-mode 1)

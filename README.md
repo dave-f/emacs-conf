@@ -1,6 +1,6 @@
 # Emacs configuration
 
-My personal Emacs configuration: a single `init.el`, used with Emacs 31 on Windows.
+My personal Emacs configuration: a single `init.el`, used with Emacs 30 or later on Windows and Linux.
 
 ## Layout
 
@@ -16,7 +16,7 @@ The `.gitignore` is a whitelist, so nothing else in `.emacs.d` (packages, histor
 - **Org:** org-modern, plus agenda and refile setup.
 - **Git:** magit, and a consult picker for tracked files on `C-x f`.
 - **Terminal:** ghostel for full-screen terminal programs, and eshell for everything else.
-- **LaTeX:** AUCTeX, viewing PDFs in SumatraPDF with SyncTeX forward search.
+- **LaTeX:** AUCTeX with SyncTeX; on Windows, PDFs open in SumatraPDF with forward search.
 
 ## Requirements
 
