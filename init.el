@@ -395,6 +395,8 @@ eshell, with a number N switch to *eshell*<N>."
 (keymap-global-set "<f12>"   #'calculator)
 (keymap-global-set "M-<f12>" #'quick-calc)
 (keymap-global-set "C-<f12>" #'quick-calc)
+;; Instead of tmm-menubar.  Cinnamon takes Alt-`, so type ESC ` there.
+(keymap-global-set "M-`"     #'menu-bar-open)
 (keymap-global-set "C-x C-b" #'my-ibuffer)
 (keymap-global-set "C-x i"   #'overwrite-mode)
 (keymap-global-set "C-x f"   #'my-consult-git-ls-files)
