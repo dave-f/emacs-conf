@@ -466,7 +466,7 @@ eshell, with a number N switch to *eshell*<N>."
   (which-key-mode 1)
   (global-completion-preview-mode 1)
   (recentf-mode 1)
-  (menu-bar-mode 0)
+  (menu-bar-mode 0)                 ; except in terminals, see below
   (column-number-mode 1)
   (tool-bar-mode 0)
   (show-paren-mode 1)
@@ -488,6 +488,17 @@ eshell, with a number N switch to *eshell*<N>."
   (put 'set-goal-column 'disabled nil)
   (put 'upcase-region 'disabled nil)
   (put 'downcase-region 'disabled nil))
+
+;; Show the menu bar in terminal frames only.  menu-bar-mode covers every
+;; frame, and one Emacs can have both kinds (emacsclient -t), so set it per
+;; frame.  The first frame waits for window-setup-hook because startup
+;; reapplies the default frame settings after this file has loaded.
+(defun my-tty-menu-bar (&optional frame)
+  "Turn on the menu bar in FRAME if it is a terminal frame."
+  (unless (or noninteractive (display-graphic-p frame))
+    (set-frame-parameter frame 'menu-bar-lines 1)))
+(add-hook 'window-setup-hook #'my-tty-menu-bar)
+(add-hook 'after-make-frame-functions #'my-tty-menu-bar)
 
 ;; Offsets on top of the style, set per buffer after the style applies.
 (defun my-c-offsets ()
